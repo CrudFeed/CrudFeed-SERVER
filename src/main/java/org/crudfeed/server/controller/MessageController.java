@@ -1,12 +1,8 @@
 package org.crudfeed.server.controller;
 
-import org.crudfeed.core.dto.message.ViewMessagesRequestDto;
-import org.crudfeed.core.dto.message.DeleteMessageRequestDto;
-import org.crudfeed.core.dto.message.EditMessageRequestDto;
-import org.crudfeed.core.dto.message.WriteMessageRequestDto;
-import org.crudfeed.core.entity.Message;
-import org.crudfeed.core.service.MessageService;
-import org.crudfeed.core.service.UserService;
+import org.crudfeed.protocol.dto.message.*;
+import org.crudfeed.logic.service.MessageService;
+import org.crudfeed.logic.service.UserService;
 import org.crudfeed.server.security.TokenStore;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.*;
@@ -41,9 +37,9 @@ public class MessageController {
     }
 
     @PostMapping("/viewMessages")
-    public List<Message> viewMessages(
+    public List<ViewMessagesResponseDto> viewMessages(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ViewMessagesRequestDto dto) {
+            @RequestBody MessageReceiverNameRequestDto dto) {
         try {
             long senderId = tokenStore.requireUserId(authHeader);
             long receiverId = userService.getUserId(dto.receiverNickname());

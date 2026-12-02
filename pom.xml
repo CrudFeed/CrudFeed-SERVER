@@ -7,7 +7,7 @@
 
     <parent>
         <groupId>org.crudfeed</groupId>
-        <artifactId>CrudFeed</artifactId>
+        <artifactId>parent</artifactId>
         <version>3.0</version>
     </parent>
 
@@ -25,10 +25,17 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
+
         <dependency>
             <groupId>org.crudfeed</groupId>
-            <artifactId>core</artifactId>
-            <version>3.0</version>
+            <artifactId>logic</artifactId>
+            <version>1.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.crudfeed</groupId>
+            <artifactId>protocol</artifactId>
+            <version>1.0</version>
         </dependency>
     </dependencies>
 

@@ -1,9 +1,9 @@
 package org.crudfeed.server.controller;
 
-import org.crudfeed.core.dto.mod.ModActionRoleResultResponseDto;
-import org.crudfeed.core.dto.mod.ModInfoRequestDto;
-import org.crudfeed.core.dto.mod.ModShowResponseDto;
-import org.crudfeed.core.service.ModService;
+import org.crudfeed.protocol.dto.mod.ModActionRoleResultResponseDto;
+import org.crudfeed.protocol.dto.mod.ModInfoRequestDto;
+import org.crudfeed.protocol.dto.mod.ModShowResponseDto;
+import org.crudfeed.logic.service.ModService;
 import org.crudfeed.server.security.TokenStore;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.*;

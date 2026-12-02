@@ -6,14 +6,15 @@
 
 <p align="center">
   Request dispatcher and orchestrator for CrudFeed ecosystem.<br>
-  Handles all client connections and routes to Core services.
+  Handles all client connections and routes to Logic services.
 </p>
 
 <br>
 
 <p align="center">
-  <a href="https://github.com/CrudFeed/CrudFeed-CORE"><img src="https://img.shields.io/badge/Dependency-CrudFeed_Core-brightgreen?style=for-the-badge&logo=git&logoColor=white" alt="Core Version"><a>
-  <img src="https://img.shields.io/badge/Version-2.0-blue?style=for-the-badge&logo=git&logoColor=white" alt="CLI Version">
+  <a href="https://github.com/CrudFeed/CrudFeed-LOGIC"><img src="https://img.shields.io/badge/Dependency-CrudFeed_Logic-brightgreen?style=for-the-badge&logo=git&logoColor=white" alt="Logic Version">
+  <a href="https://github.com/CrudFeed/CrudFeed-PROTOCOL"><img src="https://img.shields.io/badge/Dependency-CrudFeed_Protocol-brightgreen?style=for-the-badge&logo=git&logoColor=white" alt="Logic Version">
+  <img src="https://img.shields.io/badge/Version-2.0-blue?style=for-the-badge&logo=git&logoColor=white" alt="Server Version">
 </p>
 
 <br>
@@ -32,10 +33,10 @@
 
 The Server is a stateless request dispatcher:
 
-- **Spring Boot Server** — Exposes server endpoints and delegates business operations to `CORE`
-- **Command Parsing** — Deserializes incoming requests and payloads into `CORE` DTOs
-- **Service Routing** — Routes requests to `CORE` services (`Auth`, `Message`, `Mod`, `Post`, `User`)
-- **Response Mapping** — Maps `CORE` results and DTOs into client-ready responses
+- **Spring Boot Server** — Exposes server endpoints and delegates business operations to `logic` (backed by `data`, without exposing `data` to `server`)
+- **Command Parsing** — Deserializes incoming requests and payloads into `protocol` DTOs
+- **Service Routing** — Routes requests to `logic` services (`Auth`, `Message`, `Mod`, `Post`, `User`)
+- **Response Mapping** — Maps `logic` results and `protocol` DTOs into client-ready responses
 - **Connection & Session Handling** — Manages client connections, sessions, and clean disconnects
 
 ---
@@ -59,7 +60,12 @@ The Server is a stateless request dispatcher:
                    │
                    ▼
              ┌───────────┐
-             │   Core    │
+             │   Logic   │
+             └─────┬─────┘
+                   │
+                   ▼
+             ┌───────────┐
+             │   Data    │
              └─────┬─────┘
                    │
           ┌────────┴────────┐
@@ -84,8 +90,9 @@ No business logic here — just orchestration and formatting.
 ### Prerequisites
 
 - Java 26+
-- Maven 4.0+
-- CrudFeed <a href="https://github.com/CrudFeed/CrudFeed-CORE">Core</a> library
+- Maven 3.9+
+- CrudFeed <a href="https://github.com/CrudFeed/CrudFeed-LOGIC">Logic</a> library
+- CrudFeed <a href="https://github.com/CrudFeed/CrudFeed-PROTOCOL">Protocol</a> library
 - PostgreSQL running with CrudFeed database configured
 
 ### Build
@@ -126,8 +133,8 @@ src/main/java/org/crudfeed/server/
 
 ## 💡 Design Principles
 
-- **Single Responsibility** — Spring handles routing, Mappers shape responses, Core runs domain logic and data access
-- **Core Agnostic** — Server stays decoupled from internal entities and passes DTOs/data across boundaries
+- **Single Responsibility** — Spring handles routing, Mappers shape responses, and logic (backed by data) owns domain logic and persistence without exposing data to server
+- **Layer Isolation** — Server remains isolated from data storage details and exchanges DTOs/payloads across boundaries
 
 ---
 

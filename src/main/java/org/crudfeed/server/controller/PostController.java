@@ -1,7 +1,7 @@
 package org.crudfeed.server.controller;
 
-import org.crudfeed.core.dto.post.*;
-import org.crudfeed.core.service.PostService;
+import org.crudfeed.logic.service.PostService;
+import org.crudfeed.protocol.dto.post.*;
 import org.crudfeed.server.security.TokenStore;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.*;
