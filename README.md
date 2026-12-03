@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="120" height="120" alt="CrudFeed" src="https://github.com/user-attachments/assets/7607ccf0-92f6-4408-9c79-d774413c3c7a">
+    <img width="120" height="120" alt="SERVER" src="https://github.com/user-attachments/assets/9229bd27-7936-4cb4-ae5d-ea15e1040561" />
 </p>
 
 <h1 align="center">CrudFeed Server</h1>
