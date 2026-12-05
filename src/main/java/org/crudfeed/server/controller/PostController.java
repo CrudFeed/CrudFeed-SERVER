@@ -60,6 +60,11 @@ public class PostController {
         return postService.viewFeed();
     }
 
+    @PostMapping("/viewFeedLimit")
+    public List<ViewPostRequestDto> viewFeedLimit(@RequestBody OldestPostIdRequestDto dto) {
+        return postService.viewFeed(dto.oldestPostId());
+    }
+
     @PostMapping("/showUserPostsById")
     public List<ViewPostRequestDto> showUserPostsById(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader) {
