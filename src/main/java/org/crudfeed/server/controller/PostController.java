@@ -55,14 +55,23 @@ public class PostController {
         }
     }
 
-    @GetMapping("/viewFeed")
-    public List<ViewPostRequestDto> viewFeed() {
-        return postService.viewFeed();
-    }
-
     @PostMapping("/viewFeedLimit")
     public List<ViewPostRequestDto> viewFeedLimit(@RequestBody OldestPostIdRequestDto dto) {
-        return postService.viewFeed(dto.oldestPostId());
+        return postService.viewFeedLimit(dto.oldestPostId());
+    }
+
+    @PostMapping("/replyToPost")
+    public String replyToPost(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
+            @RequestBody PostReplyRequestDto dto) {
+        try {
+            long userId = tokenStore.requireUserId(authHeader);
+
+            return postService.replyToPost(dto.postId(), userId, dto.content());
+        } catch (Exception e)  {
+            return "Error: " + e.getMessage();
+        }
+
     }
 
     @PostMapping("/showUserPostsById")
