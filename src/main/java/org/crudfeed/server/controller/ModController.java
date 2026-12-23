@@ -1,7 +1,6 @@
 package org.crudfeed.server.controller;
 
 import org.crudfeed.protocol.dto.mod.ModActionRoleResultResponseDto;
-import org.crudfeed.protocol.dto.mod.ModInfoRequestDto;
 import org.crudfeed.protocol.dto.mod.ModShowResponseDto;
 import org.crudfeed.logic.service.ModService;
 import org.crudfeed.server.security.TokenStore;
@@ -20,98 +19,83 @@ public class ModController {
         this.tokenStore = tokenStore;
     }
 
-    @PostMapping("/modBanAccount")
+    @PatchMapping("/mod/users/ban/{id}")
     public String modBanAccount(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ModInfoRequestDto dto) {
-        try {
-            long modId = tokenStore.requireUserId(authHeader);
-            return modService.modBanOrUnbanAccount(modId, dto.targetId(), "ban");
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable long id)
+    {
+        long modId = tokenStore.requireUserId(authHeader);
+        return modService.modBanOrUnbanAccount(modId, id, "ban");
     }
-    @PostMapping("/modUnbanAccount")
+    @PatchMapping("/mod/users/unban/{id}")
     public String modUnbanAccount(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ModInfoRequestDto dto) {
-        try {
-            long modId = tokenStore.requireUserId(authHeader);
-            return modService.modBanOrUnbanAccount(modId, dto.targetId(), "unban");
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable long id)
+    {
+        long modId = tokenStore.requireUserId(authHeader);
+        return modService.modBanOrUnbanAccount(modId, id, "unban");
     }
 
-    @PostMapping("/modDeleteAccount")
+    @DeleteMapping("/mod/users/{id}")
     public String modDeleteAccount(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ModInfoRequestDto dto) {
-        try {
-            long modId = tokenStore.requireUserId(authHeader);
-            return modService.modDeleteOrRestoreAccount(modId, dto.targetId(), "delete");
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable long id)
+    {
+        long modId = tokenStore.requireUserId(authHeader);
+        return modService.modDeleteOrRestoreAccount(modId, id, "delete");
     }
 
-    @PostMapping("/modRestoreAccount")
+    @PatchMapping("/mod/users/restore/{id}")
     public String modRestoreAccount(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ModInfoRequestDto dto) {
-        try {
-            long modId = tokenStore.requireUserId(authHeader);
-            return modService.modDeleteOrRestoreAccount(modId, dto.targetId(),  "restore");
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable long id)
+    {
+        long modId = tokenStore.requireUserId(authHeader);
+        return modService.modDeleteOrRestoreAccount(modId, id,  "restore");
     }
 
-    @PostMapping("/modPromoteAccount")
+    @PatchMapping("/mod/users/promote/{id}")
     public ModActionRoleResultResponseDto modPromoteAccount(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ModInfoRequestDto dto) {
+            @PathVariable long id)
+    {
         long modId = tokenStore.requireUserId(authHeader);
-        return modService.modPromoteOrDemoteAccount(modId, dto.targetId(),  "promote");
+        return modService.modPromoteOrDemoteAccount(modId, id,  "promote");
     }
 
-    @PostMapping("/modDemoteAccount")
+    @PatchMapping("/mod/users/demote/{id}")
     public ModActionRoleResultResponseDto modDemoteAccount(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ModInfoRequestDto dto) {
+            @PathVariable long id)
+    {
         long modId = tokenStore.requireUserId(authHeader);
-        return modService.modPromoteOrDemoteAccount(modId, dto.targetId(),  "demote");
+        return modService.modPromoteOrDemoteAccount(modId, id,  "demote");
     }
 
-    @PostMapping("/modDeletePost")
+    @DeleteMapping("/mod/posts/delete/{id}")
     public String modDeletePost(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ModInfoRequestDto dto) {
-        try {
-            long modId = tokenStore.requireUserId(authHeader);
-            return modService.modDeleteOrRestorePost(modId, dto.targetId(), "delete");
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable long id)
+    {
+        long modId = tokenStore.requireUserId(authHeader);
+        return modService.modDeleteOrRestorePost(modId, id, "delete");
     }
 
-    @PostMapping("/modRestorePost")
+    @PatchMapping("/mod/posts/restore/{id}")
     public String modRestorePost(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ModInfoRequestDto dto) {
-        try {
-            long modId = tokenStore.requireUserId(authHeader);
-            return modService.modDeleteOrRestorePost(modId, dto.targetId(),  "restore");
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable long id)
+    {
+        long modId = tokenStore.requireUserId(authHeader);
+        return modService.modDeleteOrRestorePost(modId, id,  "restore");
     }
 
-    @PostMapping("/modShow")
+    @GetMapping("/mod/users/{id}")
     public ModShowResponseDto modShow(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ModInfoRequestDto dto) {
+            @PathVariable long id)
+    {
         long modId = tokenStore.requireUserId(authHeader);
-        return modService.modShow(modId, dto.targetId());
+        return modService.modShow(modId, id);
     }
 }

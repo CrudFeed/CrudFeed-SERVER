@@ -25,7 +25,7 @@ public class UserController {
         this.tokenStore = tokenStore;
     }
 
-    @PostMapping("/signUp")
+    @PostMapping("/auth/register")
     public ResponseEntity<AuthResultResponseDto> signUp(@RequestBody SignUpRequestDto dto) {
         AuthResultResponseDto result = authService.signUp(
                 dto.email(), dto.nickname(), dto.displayName(), dto.password()
@@ -36,7 +36,7 @@ public class UserController {
         return tokenResponse(result);
     }
 
-    @PostMapping("/signIn")
+    @PostMapping("/auth/login")
     public ResponseEntity<AuthResultResponseDto> signIn(@RequestBody SignInRequestDto dto) {
         AuthResultResponseDto result = authService.signIn(dto.email(), dto.password());
         if (!result.ok() || result.user() == null) {
@@ -52,9 +52,9 @@ public class UserController {
                 .body(result);
     }
 
-    @PostMapping("/getBanned")
-    public GetBannedDto getBanned(@RequestBody GetBannedDto dto) {
-        return userService.getBanned(dto.userId());
+    @GetMapping("/users/{id}/banned")
+    public GetBannedDto getBanned(@PathVariable long id) {
+        return userService.getBanned(id);
     }
 
     @GetMapping("/status")
@@ -62,151 +62,106 @@ public class UserController {
         return "ONLINE";
     }
 
-    @PostMapping("/subscribe")
+    @PostMapping("/subscriptions/{nickname}")
     public String subscribe(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody SubscribeRequestDto dto
-    ) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return userService.subscribe(userId, dto.nickname());
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable String nickname)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return userService.subscribe(userId, nickname);
     }
 
-    @PostMapping("/unsubscribe")
+    @DeleteMapping("/subscriptions/{nickname}")
     public String unsubscribe(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody SubscribeRequestDto dto
-    ) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return userService.unsubscribe(userId, dto.nickname());
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable String nickname)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return userService.unsubscribe(userId, nickname);
     }
 
-    @PostMapping("/addFriend")
+    @PostMapping("/friends/{nickname}")
     public String addFriend(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody FriendRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return userService.addOrRemoveFriend(userId, dto.friendName(), "add");
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable String nickname)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return userService.addOrRemoveFriend(userId, nickname, "add");
     }
 
-    @PostMapping("/removeFriend")
+    @DeleteMapping("/friends/{nickname}")
     public String removeFriend(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody FriendRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return userService.addOrRemoveFriend(userId, dto.friendName(), "remove");
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable String nickname)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return userService.addOrRemoveFriend(userId, nickname, "remove");
     }
 
-    @PostMapping("/showFriendsList")
+    @GetMapping("/friends")
     public List<ShowFriendsListDto> showFriendsList(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader) {
-
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader)
+    {
         long userId = tokenStore.requireUserId(authHeader);
         return userService.showFriendsList(userId);
     }
 
-    @PostMapping("/viewAccountPage")
-    public Object viewAccountPage(@RequestBody ViewAccountPageDto dto) {
-        try {
-            return userService.viewAccountPage(dto.nickname());
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+    @GetMapping("/users/{nickname}")
+    public ViewAccountPageDto viewAccountPage(@PathVariable String nickname) {
+            return userService.viewAccountPage(nickname);
     }
 
-    @PostMapping("/editAccountPage")
+    @PatchMapping("/users/me/bio")
     public String editAccountPage(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody EditAccountPageRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return userService.editAccountPage(userId, dto.content());
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @RequestBody String content) {
+        long userId = tokenStore.requireUserId(authHeader);
+        return userService.editAccountPage(userId, content);
     }
 
-    @PostMapping("/changeEmail")
+    @PatchMapping("/users/me/email")
     public String changeEmail(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ChangeEmailRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return userService.changeEmail(dto.email(), userId);
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @RequestBody String email) {
+        long userId = tokenStore.requireUserId(authHeader);
+        return userService.changeEmail(email, userId);
     }
 
-    @PostMapping("/changeNickname")
+    @PatchMapping("/users/me/nickname")
     public String changeNickname(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ChangeNameRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return userService.changeName(dto.nickname(), userId);
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @RequestBody String nickname) {
+        long userId = tokenStore.requireUserId(authHeader);
+        return userService.changeName(nickname, userId);
     }
 
-    @PostMapping("/changeDisplayName")
+    @PatchMapping("/users/me/display-name")
     public String changeDisplayName(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ChangeNameRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return userService.changeDisplayName(dto.nickname(), userId);
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @RequestBody String displayName) {
+        long userId = tokenStore.requireUserId(authHeader);
+        return userService.changeDisplayName(displayName, userId);
     }
 
-    @PostMapping("/changePassword")
+    @PatchMapping("/users/me/password")
     public String changePassword(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody ChangePasswordRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return userService.changePass(dto.password(), userId);
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @RequestBody String password) {
+        long userId = tokenStore.requireUserId(authHeader);
+        return userService.changePass(password, userId);
     }
 
-    @PostMapping("/deleteAccount")
+    @DeleteMapping("/users/me")
     public String deleteAccount(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody DeleteAccountRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return userService.deleteAccount("y", userId, dto.email(), dto.nickname());
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @RequestBody DeleteAccountRequestDto dto)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return userService.deleteAccount("y", userId, dto.email(), dto.nickname());
     }
 
-    @PostMapping("/getUserById")
-    public String getNicknameById(@RequestBody AccountIdRequestDto dto) {
-        try {
-            return userService.getNicknameById(dto.userId());
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+    @GetMapping("/users/by-id/{id}")
+    public String getNicknameById(@PathVariable long id) {
+        return userService.getNicknameById(id);
     }
 }

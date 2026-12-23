@@ -19,126 +19,89 @@ public class PostController {
         this.tokenStore = tokenStore;
     }
 
-    @PostMapping("/createPost")
+    @PostMapping("/posts")
     public String createPost(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody CreatePostRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return postService.createPost(userId, dto.content());
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @RequestBody CreatePostRequestDto dto)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return postService.createPost(userId, dto.content());
     }
 
-    @PostMapping("/editPost")
+    @PatchMapping("/posts")
     public String editPost(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody EditPostRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return postService.editPost(dto.postId(), dto.content(), userId);
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @RequestBody EditPostRequestDto dto)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return postService.editPost(dto.postId(), dto.content(), userId);
     }
 
-    @PostMapping("/deletePost")
+    @DeleteMapping("/posts/{id}")
     public String deletePost(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody PostRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return postService.deletePost(dto.postId(), userId);
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable long id)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return postService.deletePost(id, userId);
     }
 
-    @PostMapping("/viewFeedLimit")
-    public List<ViewPostRequestDto> viewFeedLimit(@RequestBody OldestPostIdRequestDto dto) {
-        return postService.viewFeedLimit(dto.oldestPostId());
+    @GetMapping("/feed/{id}")
+    public List<ViewPostRequestDto> viewFeedLimit(@PathVariable long id) {
+        return postService.viewFeedLimit(id);
     }
 
-    @PostMapping("/replyToPost")
+    @PostMapping("/posts/replies")
     public String replyToPost(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody PostReplyRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-
-            return postService.replyToPost(dto.postId(), userId, dto.content());
-        } catch (Exception e)  {
-            return "Error: " + e.getMessage();
-        }
+            @RequestBody PostReplyRequestDto dto)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return postService.replyToPost(dto.postId(), userId, dto.content());
 
     }
 
-    @PostMapping("/showUserPostsById")
+    @GetMapping("/posts/me")
     public List<ViewPostRequestDto> showUserPostsById(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return postService.showUserPostsById(userId);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return postService.showUserPostsById(userId);
     }
 
-    @PostMapping("/viewUserLikes")
+    @GetMapping("/posts/me/likes")
     public List<ViewPostRequestDto> viewUserLikes(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION,  required = false) String authHeader) {
-        try {
-            long userId = tokenStore.getUserId(authHeader);
-            return postService.showUserLikes(userId);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION,  required = false) String authHeader)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return postService.showUserLikes(userId);
     }
 
-    @PostMapping("/searchPostById")
-    public ViewPostRequestDto searchPostById(@RequestBody PostIdRequestDto dto) {
-        try {
-            return postService.searchPostById(dto.postId());
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
+    @GetMapping("/posts/{id}")
+    public ViewPostRequestDto searchPostById(@PathVariable long id) {
+        return postService.searchPostById(id);
     }
 
-    @PostMapping("/searchPostByWords")
-    public List<ViewPostRequestDto> searchPostByWords(@RequestBody PostContentRequestDto dto) {
-        try {
-            return postService.searchPostByWords(dto.content());
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
+    @GetMapping("/posts/search")
+    public List<ViewPostRequestDto> searchPostByWords(@RequestParam String words) {
+        return postService.searchPostByWords(words);
     }
 
-    @PostMapping("/likePost")
+    @PostMapping("/posts/like/{id}")
     public String likePost(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody PostRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return postService.likePost(dto.postId(), userId);
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable long id)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return postService.likePost(id, userId);
     }
 
-    @PostMapping("/dislikePost")
+    @DeleteMapping("/posts/dislike/{id}")
     public String dislikePost(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody PostRequestDto dto) {
-        try {
-            long userId = tokenStore.requireUserId(authHeader);
-            return postService.dislikePost(dto.postId(), userId);
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable long id)
+    {
+        long userId = tokenStore.requireUserId(authHeader);
+        return postService.dislikePost(id, userId);
     }
 }

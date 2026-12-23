@@ -23,53 +23,41 @@ public class MessageController {
         this.tokenStore = tokenStore;
     }
 
-    @PostMapping("/writeMessage")
+    @PostMapping("/messages")
     public String writeMessage(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody WriteMessageRequestDto dto) {
-        try {
-            long senderId = tokenStore.requireUserId(authHeader);
-            long receiverId = userService.getUserId(dto.receiverNickname());
-            return messageService.sendMessage(senderId, receiverId, dto.content());
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @RequestBody WriteMessageRequestDto dto)
+    {
+        long senderId = tokenStore.requireUserId(authHeader);
+        long receiverId = userService.getUserId(dto.receiverNickname());
+        return messageService.sendMessage(senderId, receiverId, dto.content());
     }
 
-    @PostMapping("/viewMessages")
+    @GetMapping("/messages/{nickname}")
     public List<ViewMessagesResponseDto> viewMessages(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody MessageReceiverNameRequestDto dto) {
-        try {
-            long senderId = tokenStore.requireUserId(authHeader);
-            long receiverId = userService.getUserId(dto.receiverNickname());
-            return messageService.viewMessages(senderId, receiverId);
-        } catch (Exception e) {
-            return null;
-        }
+            @PathVariable String nickname)
+    {
+        long senderId = tokenStore.requireUserId(authHeader);
+        long receiverId = userService.getUserId(nickname);
+        return messageService.viewMessages(senderId, receiverId);
     }
 
-    @PostMapping("/editMessage")
+    @PatchMapping("/messages")
     public String editMessage(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody EditMessageRequestDto dto) {
-        try {
-            long senderId = tokenStore.requireUserId(authHeader);
-            return messageService.editMessage(dto.messageId(), dto.content(), senderId);
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @RequestBody EditMessageRequestDto dto)
+    {
+        long senderId = tokenStore.requireUserId(authHeader);
+        return messageService.editMessage(dto.messageId(), dto.content(), senderId);
     }
 
-    @PostMapping("/deleteMessage")
+    @DeleteMapping("/messages/{id}")
     public String deleteMessage(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
-            @RequestBody DeleteMessageRequestDto dto) {
-        try {
-            long senderId = tokenStore.requireUserId(authHeader);
-            return messageService.deleteMessage(dto.messageId(), senderId);
-        } catch (Exception e) {
-            return "Error: " + e.getMessage();
-        }
+            @PathVariable long id)
+    {
+        long senderId = tokenStore.requireUserId(authHeader);
+        return messageService.deleteMessage(id, senderId);
     }
 }
